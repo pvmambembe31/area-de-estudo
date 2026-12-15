@@ -1,0 +1,9 @@
+#entrada{min-height:100dvh;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:#f2f1ff;color:#282047;font:16px system-ui,sans-serif}
+#entrada form{padding:clamp(20px,6vw,42px);border:1px solid #dcd7f3;border-radius:22px;background:#fff;max-width:390px;width:100%;box-sizing:border-box}
+#entrada h1{font-size:clamp(26px,7vw,38px);margin:.3em 0}
+#entrada label{display:block;margin-top:16px;font-weight:600}
+#entrada input,#entrada button{box-sizing:border-box;padding:12px 14px;border:1px solid #b8afd7;border-radius:10px;width:100%;font:inherit}
+#entrada button{margin-top:20px;border:0;background:#4e328d;color:white;font-weight:700;cursor:pointer}
+#entrada .mini{font-weight:800;letter-spacing:.12em;color:#6b4bac;font-size:.75rem}
+#retorno{min-height:1.4em} #sync-hub{font:14px system-ui;padding:8px 10px;margin:10px;background:#21153d;color:#fff;border-radius:6px}
+#sync-hub button{margin-left:8px}
