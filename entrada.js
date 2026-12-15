@@ -60,6 +60,12 @@ async function openHub(base, token, warning=''){
   await new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s);});
  }
 }
+q('#mostrarSenha').onclick=()=>{
+ const field=q('#senha'), control=q('#mostrarSenha'), visible=field.type==='password';
+ field.type=visible?'text':'password';
+ control.textContent=visible?'Ocultar senha':'Mostrar senha';
+ control.setAttribute('aria-pressed',String(visible));
+};
 form.onsubmit=async e=>{
  e.preventDefault();if(launched)return;
  const button=q('#entrar');button.disabled=true;

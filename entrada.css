@@ -12,3 +12,5 @@
 #entrada .lembrar input{width:auto;margin:0}
 
 #entrada [hidden]{display:none!important}
+
+#entrada #mostrarSenha{margin-top:7px;padding:4px 0;border:0;background:none;color:#4e328d;text-align:left;width:auto}
