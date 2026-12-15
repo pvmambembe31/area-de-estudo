@@ -7,3 +7,8 @@
 #entrada .mini{font-weight:800;letter-spacing:.12em;color:#6b4bac;font-size:.75rem}
 #retorno{min-height:1.4em} #sync-hub{font:14px system-ui;padding:8px 10px;margin:10px;background:#21153d;color:#fff;border-radius:6px}
 #sync-hub button{margin-left:8px}
+
+#entrada .lembrar{display:flex;gap:8px;align-items:center;font-weight:500}
+#entrada .lembrar input{width:auto;margin:0}
+
+#entrada [hidden]{display:none!important}

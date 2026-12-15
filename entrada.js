@@ -9,8 +9,8 @@ function endpoint(){
  if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)throw Error('O endereço HTTPS do servidor ainda não foi configurado.');
  return u.href.replace(/\/$/,'');
 }
-async function openHub(base, token){
- const request=(path,init={})=>fetch(base+path,{...init,headers:{Authorization:'Bearer '+token,...init.headers},cache:'no-store',redirect:'error'});
+async function openHub(base, token, warning=''){
+ const request=(path,init={})=>fetch(base+path,{...init,headers:{...(token?{Authorization:'Bearer '+token}:{}),...init.headers},credentials:token?'omit':'include',cache:'no-store',redirect:'error'});
  const load=async path=>{const r=await request(path); if(!r.ok)throw Error('O servidor não liberou o material.');return r;};
  const [initial,names]=await Promise.all([load('/progresso').then(r=>r.json()),load('/lista').then(r=>r.json())]);
  const contents=Object.create(null), urls=Object.create(null); let ix=0;
@@ -23,7 +23,7 @@ async function openHub(base, token){
  // Only the protected app's known body elements and explicitly listed scripts.
  for(const node of doc.body.querySelectorAll('script,iframe,object,embed'))node.remove();
  const bar=document.createElement('div');bar.id='sync-hub';
- const syncText=document.createElement('span');syncText.setAttribute('role','status');syncText.textContent='Conectado ao Debian.';
+ const syncText=document.createElement('span');syncText.setAttribute('role','status');syncText.textContent=warning||'Conectado ao Debian.';
  const logout=document.createElement('button');logout.type='button';logout.textContent='Sair';
  bar.append(syncText,logout);
  const aside=doc.body.querySelector('aside');aside.append(bar);
@@ -48,7 +48,8 @@ async function openHub(base, token){
  logout.onclick=async()=>{
   await flush();
   if(pending){syncText.textContent='Há alterações não salvas. Confira a conexão ou exporte em Evolução.';return;}
-  try{await request('/sair',{method:'POST'});}finally{location.reload();}
+  try{const r=await request('/sair',{method:'POST'});if(!r.ok)throw Error();location.reload();}
+  catch(e){syncText.textContent='Não consegui encerrar a sessão. Confira a conexão e tente Sair de novo.';}
  };
  document.body.replaceChildren(...Array.from(doc.body.children).map(el=>document.importNode(el,true)));
  // Move bar handlers to the live tree without cloning them.
@@ -65,16 +66,37 @@ form.onsubmit=async e=>{
  try{
   let base;try{base=endpoint();}catch(e){throw Error('O endereço do servidor ainda não foi configurado.');}
   status.textContent='Conferindo acesso…';
-  const res=await fetch(base+'/entrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:q('#usuario').value,senha:q('#senha').value}),cache:'no-store',redirect:'error'});
+  const keep=q('#manter').checked;
+  const res=await fetch(base+'/entrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:q('#usuario').value,senha:q('#senha').value,manter:keep}),credentials:keep?'include':'omit',cache:'no-store',redirect:'error'});
   q('#senha').value='';
   if(res.status===401)throw Error('Usuário ou senha não conferem.');
   if(res.status===429)throw Error('Muitas tentativas. Espere um minuto.');
   if(!res.ok)throw Error('O Debian não conseguiu validar o acesso.');
   launched=true;status.textContent='Abrindo materiais…';
-  await openHub(base,(await res.json()).token);
+  const session=await res.json();
+  const kept=keep&&session.manter&&await remembered(base);
+  await openHub(base,kept?'':session.token,keep&&!kept?'O navegador não manteve esta sessão; salve a senha no gerenciador se quiser.':'');
  }catch(e){
   launched=false;
   if(!document.body.contains(entry)){document.body.replaceChildren(entry);}
   status.textContent=e instanceof TypeError?'Não consegui conectar ao Debian. Confira se o servidor está online.':e.message;
  }finally{button.disabled=false;}
 };
+
+async function remembered(base){
+ try {
+  const r=await fetch(base+'/sessao',{credentials:'include',cache:'no-store',redirect:'error'});
+  return r.ok&&(await r.json()).ativa===true;
+ }catch(e){return false;}
+}
+(async()=>{
+ let base;try{base=endpoint();}catch(e){return;}
+ const enter=q('#entrar');enter.disabled=true;
+ try{
+  const caps=await fetch(base+'/info',{cache:'no-store',redirect:'error'});
+  if(!caps.ok||!(await caps.json()).lembrar)return;
+  q('#opcaoManter').hidden=false;
+  if(await remembered(base)){launched=true;status.textContent='Retomando sua sessão…';await openHub(base,'');}
+ }catch(e){launched=false;if(!document.body.contains(entry))document.body.replaceChildren(entry);status.textContent='Entre novamente para continuar.';}
+ finally{enter.disabled=false;}
+})();
